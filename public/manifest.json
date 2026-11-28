@@ -1,1 +1,25 @@
-{"name":"Boost Finance","short_name":"Boost","start_url":"/","display":"standalone","background_color":"#F6F8F3","theme_color":"#96ED1B","icons":[]}
+{
+  "name": "Boost Finance",
+  "short_name": "Boost Finance",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "lang": "pt-BR",
+  "background_color": "#F6F8F3",
+  "theme_color": "#96ED1B",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
