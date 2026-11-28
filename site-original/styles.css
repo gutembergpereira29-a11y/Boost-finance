@@ -33,11 +33,11 @@ label{font-size:12px;color:var(--mu);display:grid;gap:4px}
 .fab{position:fixed;right:18px;bottom:calc(76px + env(safe-area-inset-bottom,0px));width:52px;height:52px;border-radius:50%;font-size:26px;display:none;place-items:center;box-shadow:0 6px 18px #0004;z-index:5;padding:0;text-align:center;line-height:52px}
 .sk{height:80px;border-radius:16px;background:linear-gradient(90deg,var(--ln),var(--cd),var(--ln));background-size:200%;animation:sk 1.2s infinite}@keyframes sk{to{background-position:-200%}}
 .tbl{overflow-x:auto}
-@media(max-width:760px){nav{position:fixed;bottom:0;left:0;right:0;top:auto;width:100%;height:auto;flex-direction:row;overflow-x:auto;padding:6px;z-index:6;border:0;border-top:1px solid var(--ln);padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+@media(max-width:1024px){nav{position:fixed;bottom:0;left:0;right:0;top:auto;width:100%;height:auto;flex-direction:row;overflow-x:auto;padding:6px;z-index:6;border:0;border-top:1px solid var(--ln);padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
 nav button{flex-direction:column;align-items:center;font-size:10px;gap:0;white-space:nowrap;padding:6px 10px}nav button span{font-size:18px}.logo,.me{display:none}main{padding:16px 14px 150px}.fab{display:grid}}
 body.lg nav,body.lg #top,body.lg .fab,body.lg #dr,body.lg #ov{display:none!important}
 #top,#dr,#ov{display:none}
-@media(max-width:760px){
+@media(max-width:1024px){
 #top{display:flex;position:fixed;top:0;left:0;right:0;z-index:7;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;background:var(--cd);border-bottom:1px solid var(--ln)}
 #top button{all:unset;cursor:pointer;font-size:24px;line-height:1;padding:2px 6px}#top b{font-size:17px}
 nav button:not(.m){display:none}nav button.m{flex:1;justify-content:center}nav{justify-content:space-around}
@@ -48,3 +48,6 @@ main{padding-top:calc(72px + env(safe-area-inset-top,0px))}
 #dr button{all:unset;cursor:pointer;padding:12px;border-radius:10px;color:var(--tx);display:flex;gap:12px}#dr button:hover{background:var(--bg)}
 }
 .dt{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}.btn svg{vertical-align:-3px;margin-right:6px}nav button span,#dr button span{display:inline-flex}.row b svg{vertical-align:-2px}.bl{height:26px;width:auto;vertical-align:-7px;margin-right:8px}#top .bl{margin:0 -4px 0 0}.logo .bl{height:30px}@media print{nav,#top,.fab,#dr,#ov,#toast,#mod,.bar,.chips{display:none!important}body{background:#fff!important;color:#000!important}main{padding:0!important;max-width:none!important}.card{background:#fff!important;color:#000!important;border-color:#ccc!important;break-inside:avoid}.k,small,.sub{color:#555!important}.pg div{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+.debt-skeleton{min-height:130px;color:var(--mu);background:linear-gradient(110deg,var(--cd),var(--ln),var(--cd))}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-bottom:12px}
