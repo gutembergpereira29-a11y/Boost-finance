@@ -45,5 +45,5 @@ coluna `dividas.empresa_id` precisa ser conferido antes da migração.
 
 Dívidas, cenários de projeção, leitura manual das notificações existentes e
 validação de anexos foram implementados na branch de trabalho. A migração e a
-publicação dependem da inspeção do banco original. A importação OFX, histórico
+publicação dependem da inspeção do banco original. A importação OFX/CSV tem prévia e deduplicação em conta e aguarda validação com dados reais. O histórico
 persistente de notificações e entrega agendada ainda estão pendentes.

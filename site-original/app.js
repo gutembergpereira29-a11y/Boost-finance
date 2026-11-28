@@ -104,7 +104,7 @@ function qadd(){const el=$('#qe'),p=qparse(el.value);if(!p)return toast('Digite 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 function mic(){if(!SR)return toast('Seu navegador não suporta voz');const r=new SR();r.lang='pt-BR';r.onresult=e=>{$('#qe').value=e.results[0][0].transcript;qadd()};r.onerror=()=>toast('Não consegui ouvir');r.start()}
 function invBills(){const o=[];S.cards.forEach(c=>{const M=invs(c),cy=curYm(c);Object.entries(M).forEach(([k,v])=>{if(v.total>0&&!isPaid(c,k)&&(closeD(c,k)<T||k===cy))o.push({id:'inv'+c.id+k,k:'pay',desc:'Fatura '+c.n,v:v.total,d:dueD(c,k),co:'',paid:0})})});return o}
-let RM=T.slice(0,7),IMPR=[];
+let RM=T.slice(0,7);
 const mlab=ym=>ym.slice(5)+'/'+ym.slice(0,4);
 function dl(n,txt){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv'}));a.download=n;a.click()}
 function nextOcc(t){if(t.f==='w')return add(t.next,7);return dayOf(addm(t.next.slice(0,7),t.f==='y'?12:1),t.dom)}
@@ -113,10 +113,27 @@ function addRt(){form('Nova recorrência',[['k','Tipo','select',[['out','Saída'
 function csvRows(t){const l=t.split('\n')[0],d=(l.match(/;/g)||[]).length>(l.match(/,/g)||[]).length?';':',',R_=[];let r=[],c='',q=0;for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h==='"'){if(t[i+1]==='"'){c+='"';i++}else q=0}else c+=h}else if(h==='"')q=1;else if(h===d){r.push(c);c=''}else if(h==='\n'||h==='\r'){if(h==='\r'&&t[i+1]==='\n')i++;r.push(c);c='';if(r.some(x=>x.trim()))R_.push(r);r=[]}else c+=h}r.push(c);if(r.some(x=>x.trim()))R_.push(r);return R_}
 const pDate=s=>{s=(s||'').trim();let m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);if(m)return(m[3].length===2?'20'+m[3]:m[3])+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0');m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[0]:null};
 const pNum=s=>{s=String(s||'').replace(/R\$|\s/g,'');if(!s)return NaN;const neg=/^\(.*\)$/.test(s)||s.startsWith('-')||s.endsWith('-');s=s.replace(/[()\-+]/g,'');s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'');const v=parseFloat(s);return neg?-v:v};
-function impText(t){const rows=csvRows(t);if(rows.length<2)return toast('Arquivo vazio');const h=rows[0].map(x=>x.toLowerCase());let di=h.findIndex(x=>/data|date/.test(x)),vi=h.findIndex(x=>/valor|amount|quantia/.test(x)),si=h.findIndex(x=>/descri|hist|lan[cç]amento|memo|title|estab/.test(x));const body=di>=0||vi>=0?rows.slice(1):rows;if(di<0)di=0;if(si<0)si=1;if(vi<0)vi=rows[0].length-1;IMPR=body.map(r=>({d:pDate(r[di]),desc:(r[si]||'').trim(),v:pNum(r[vi])})).filter(x=>x.d&&x.desc&&!isNaN(x.v)&&x.v!==0);if(!IMPR.length)return toast('Não encontrei lançamentos válidos');
-const m=$('#mod');m.innerHTML=`<form><h2>Importar extrato</h2><p class="sub" style="margin:0">${IMPR.length} lançamentos encontrados. Exemplos:</p>${IMPR.slice(0,5).map(x=>`<div class="row"><div>${E(x.desc)}<small>${fd(x.d)}</small></div><b class="${x.v<0?'neg':'pos'}">${R(x.v)}</b></div>`).join('')}<label>Conta do extrato<select id="impAcc">${accO().map(o=>`<option value="${o[0]}">${E(o[1])}</option>`).join('')}</select></label><div class="bar" style="margin:0"><button class="btn">Importar</button><button type="button" class="btn g" onclick="$('#mod').className=''">Cancelar</button></div></form>`;m.className='on';m.querySelector('form').onsubmit=e=>{e.preventDefault();impGo($('#impAcc').value);m.className=''}}
-function impFile(f){if(!f)return;const rd=new FileReader();rd.onload=()=>{let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(rd.result)}catch(e){t=new TextDecoder('windows-1252').decode(rd.result)}impText(t)};rd.readAsArrayBuffer(f)}
-function impGo(acc){UN=JSON.stringify(S);const old=S.tx.filter(y=>y.acc===acc),pre=old.filter(y=>!y.rc);let n=0,c=0;IMPR.forEach(x=>{const t=x.v<0?'out':'in',v=Math.abs(x.v),i=pre.findIndex(y=>y.t===t&&y.d===x.d&&Math.abs(y.v-v)<.005);if(i>=0){pre[i].rc=1;pre.splice(i,1);c++;return}if(old.some(y=>y.rc&&y.t===t&&y.d===x.d&&y.desc===x.desc&&Math.abs(y.v-v)<.005))return;const k=KW.find(z=>z[0].test(x.desc));S.tx.push({id:uid(),t,desc:x.desc,v,d:x.d,cat:k?k[1]:'Outros',acc,co:'',rc:1});n++});save();go(V);toastU(n+' importados, '+c+' conciliados')}
+function impText(text){
+  if (/<OFX\b|<STMTTRN\b/i.test(text)) return statementPreview(statementOfx(text));
+  const rows=csvRows(text);
+  if(!rows.length)return toast('Arquivo vazio.');
+  const header=rows[0].map(value=>value.toLowerCase());
+  const date=header.findIndex(value=>/data|date/.test(value));
+  const amount=header.findIndex(value=>/valor|amount|quantia/.test(value));
+  const description=header.findIndex(value=>/descri|hist|lan[cç]amento|memo|title|estab/.test(value));
+  const body=date>=0||amount>=0?rows.slice(1):rows;
+  statementPreview(body.map(row=>({d:pDate(row[date<0?0:date]),desc:(row[description<0?1:description]||'').trim(),v:pNum(row[amount<0?row.length-1:amount])})));
+}
+async function impFile(file){
+  if(!file)return;
+  try {
+    const bytes=await file.arrayBuffer();
+    let text;
+    try{text=new TextDecoder('utf-8',{fatal:true}).decode(bytes);}
+    catch{text=new TextDecoder('windows-1252').decode(bytes);}
+    impText(text);
+  } catch {toast('Não foi possível ler o extrato.');}
+}
 function repCalc(ym,f){f=f||ctxOk;const E_=S.tx.filter(t=>t.t==='in'&&t.d.startsWith(ym)&&f(t)),X=S.tx.filter(t=>t.t==='out'&&t.d.startsWith(ym)&&f(t)&&!(t.cat==='Cartão'&&/^Fatura/.test(t.desc))).map(t=>({cat:t.cat,v:t.v,co:t.co}));S.cards.forEach(c=>{const I=invs(c)[ym];if(I)I.items.forEach(i=>{if(f({co:i.co||''}))X.push({cat:i.cat,v:i.v,co:i.co||''})})});return{rec:sum(E_),X,desp:sum(X)}}
 function repCSV(){const l=S.tx.filter(t=>t.d.startsWith(RM)&&ctxOk(t)).sort((a,b)=>a.d<b.d?-1:1);dl('relatorio-'+RM+'.csv','data,tipo,descricao,categoria,valor,conta,empresa\n'+l.map(t=>[t.d,t.t,'"'+t.desc.replace(/"/g,'""')+'"',t.cat,t.v,'"'+((S.acc.find(a=>a.id===t.acc)||{}).n||'')+'"','"'+coN(t.co)+'"'].join(',')).join('\n'))}
 let AG='dia',AD=T,PH=30,PS={v:'',n:1,d:'',bill:'',late:0};
@@ -168,7 +185,7 @@ return `<h1>Olá, ${E(name||'bem-vindo')}!</h1><p class="sub">Veja como está su
 ${dashExtra()}<div class="g2"><div class="card"><h2>Próximas contas</h2>${pb.sort((a,b)=>a.d<b.d?-1:1).slice(0,5).map(b=>`<div class="row"><div>${st(b)[0]} ${E(b.desc)}<small>${fd(b.d)} · ${b.k==='pay'?'pagar':'receber'}</small></div><b>${R(b.v)}</b></div>`).join('')||empty('Nada pendente','Cadastre contas a pagar e receber.')}</div>
 <div class="card"><h2>Insights</h2>${insights().slice(0,4).map(x=>`<div class="row" style="justify-content:flex-start;gap:8px">${ei(x)}</div>`).join('')||empty('Sem insights ainda','Adicione movimentações para gerar análises.')}</div></div>`},
 mov(){let l=S.tx.filter(t=>ctxOk(t)&&(!Q||(t.desc+t.cat).toLowerCase().includes(Q.toLowerCase()))).sort((a,b)=>a.d<b.d?1:-1);
-return `<h1>Movimentações</h1><p class="sub">Entradas, saídas e transferências.</p><div class="bar"><input placeholder="Buscar (ex.: Netflix)" value="${E(Q)}" oninput="Q=this.value;clearTimeout(window._q);window._q=setTimeout(()=>{go('mov');$('main input').focus();const i=$('main input');i.setSelectionRange(99,99)},250)"><button class="btn" onclick="addTx()">+ Adicionar movimentação</button><button class="btn g" onclick="$('#impf').click()">Importar extrato</button><input type="file" id="impf" accept=".csv,.txt" style="display:none" onchange="impFile(this.files[0]);this.value=''"></div><div class="bar"><input id="qe" placeholder="Lançar rápido: almoço 35 · recebi 1500 cliente" onkeydown="if(event.key==='Enter')qadd()"><button class="btn" onclick="qadd()">Lançar</button>${SR?`<button class="btn g" onclick="mic()" aria-label="Voz">${ic('mic',18)}</button>`:''}</div>
+return `<h1>Movimentações</h1><p class="sub">Entradas, saídas e transferências.</p><div class="bar"><input placeholder="Buscar (ex.: Netflix)" value="${E(Q)}" oninput="Q=this.value;clearTimeout(window._q);window._q=setTimeout(()=>{go('mov');$('main input').focus();const i=$('main input');i.setSelectionRange(99,99)},250)"><button class="btn" onclick="addTx()">+ Adicionar movimentação</button><button class="btn g" onclick="$('#impf').click()">Importar extrato</button><input type="file" id="impf" accept=".ofx,.csv,.txt" style="display:none" onchange="impFile(this.files[0]);this.value=''"></div><div class="bar"><input id="qe" placeholder="Lançar rápido: almoço 35 · recebi 1500 cliente" onkeydown="if(event.key==='Enter')qadd()"><button class="btn" onclick="qadd()">Lançar</button>${SR?`<button class="btn g" onclick="mic()" aria-label="Voz">${ic('mic',18)}</button>`:''}</div>
 <div class="card">${l.length?l.slice(0,100).map(t=>`<div class="row" style="cursor:pointer" onclick="addTx(S.tx.find(x=>x.id=='${t.id}'))"><div>${E(t.desc)}${t.att?` <span onclick="event.stopPropagation();viewAtt('${t.id}')" style="cursor:pointer;color:var(--b)">${ic('clip',14)}</span>`:''}<small>${fd(t.d)} · ${t.t==='tr'?'Transferência':E(t.cat)} · ${E((S.acc.find(a=>a.id===t.acc)||{}).n)} · ${E(coN(t.co))}${t.rc?' · conferido':''}</small></div><b class="${t.t==='in'?'pos':t.t==='out'?'neg':''}">${t.t==='out'?'−':t.t==='in'?'+':''}${R(t.v)}</b></div>`).join(''):empty('Você ainda não possui movimentações.','Adicione sua primeira entrada ou saída para começar a acompanhar sua vida financeira.')}</div>`},
 cards(){const head='<h1>Cartões de crédito</h1><p class="sub">Limite, faturas e compras parceladas.</p><div class="bar"><button class="btn" onclick="addCard()">+ Novo cartão</button><button class="btn g" onclick="addCP()">+ Compra parcelada</button></div>';
 if(!S.cards.length)return head+empty('Nenhum cartão cadastrado','Cadastre um cartão para acompanhar limite, faturas e parcelas.');
