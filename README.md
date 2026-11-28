@@ -1,29 +1,30 @@
-# Boost Finance — Fase 1
+# Boost Finance
 
-Aplicação React + Vite + TypeScript + Tailwind CSS, Supabase Auth/Postgres e Netlify.
+Gestão financeira pessoal e empresarial em português do Brasil, com valores em reais. A aplicação usa React, Vite, TypeScript, Tailwind CSS, Supabase Auth e PostgreSQL com RLS.
 
-[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/gutembergpereira29-a11y/Boost-finance)
+- [Produção](https://boost-finance-v2.netlify.app/)
+- [Versão fixa de testes](https://6b0a3c332b2ed5080cb92125--boost-finance-v2.netlify.app/)
 
-## Rodar localmente
+## Executar localmente
 
-1. Instale Node.js 20+.
-2. Execute `npm install`.
-3. Copie `.env.example` para `.env.local` e preencha a chave pública do Supabase.
-4. Execute `npm run dev`.
-5. Para validar produção: `npm run build`.
+1. Use Node.js 22 ou superior.
+2. Execute `npm ci`.
+3. Configure `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` em `.env.local`, usando `.env.example` como referência. Use a chave pública do Supabase.
+4. Execute `npm run dev`. Para validar produção, execute `npm run build`.
 
-## Banco
+O projeto Netlify `boost-finance-v2` está ligado à branch `main`. O arquivo `netlify.toml` define o build, a saída em `dist` e o redirecionamento das rotas internas. As alterações de isolamento no banco existente estão em `supabase/migrations`.
 
-O schema inicial da Fase 1 está no projeto Supabase dedicado `nezvhqlmyzweusoznjbl`. RLS habilitado nas tabelas da aplicação. Valores monetários armazenados em centavos inteiros.
+## Registro da Fase 1
 
-## Variáveis
+Implementados cadastro, login, recuperação, rotas protegidas, empresas, contas, categorias, lançamentos, agenda, contas a pagar e receber, dashboard e preferências. As preferências de interface são salvas no navegador por usuário. O cadastro e o fluxo de recuperação dependem da entrega de e-mails do Supabase Auth. A exclusão de lançamentos é lógica e empresas arquivadas podem ser reativadas.
 
-Configure `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no ambiente local e no Netlify. Nunca use service_role no navegador.
+| Verificação | Resultado |
+| --- | --- |
+| Instalação limpa e build | `npm ci` e `npm run build` passaram. |
+| Netlify | Deploy de produção concluído. A raiz, a rota de login e a rota de cadastro no link fixo responderam com HTTP 200. |
+| Supabase real | Login, criação e edição de empresa, entrada, saída, edição, pagamento, exclusão lógica, logout, novo login e leitura persistida passaram via API. |
+| RLS | Leitura, edição e referência entre usuários foram bloqueadas nos cenários testados. A verificação SQL usou uma transação revertida. |
+| Interface com API simulada | Cadastro, solicitação de recuperação, login, empresa, lançamentos, pagamento, confirmação de exclusão, filtros, tema, persistência após atualização, logout, novo login e responsividade em 375 e 1366 px passaram. |
+| Cadastro e recuperação por e-mail | A confirmação de e-mail está ativa. A tentativa real com endereço reservado retornou `email_address_invalid`. A entrega dos e-mails, a lista de redirecionamentos e a redefinição pelo link permanecem pendentes de validação. |
 
-## Netlify
-
-Build command: `npm run build`; publish directory: `dist`. O `netlify.toml` contém fallback SPA. O botão acima inicia a conexão OAuth com o GitHub e cria a integração de deploy contínuo.
-
-## Escopo
-
-Esta entrega é o início da Fase 1. Antes de uso real, testar cadastro/login, isolamento RLS com dois usuários, operações de empresas e lançamentos, e fluxo de recuperação de senha. Não inserir dados financeiros reais até concluir esses testes.
+Fases 2 e 3 aguardam a validação da Fase 1.
