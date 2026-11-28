@@ -2,6 +2,10 @@
   command = "npm run build"
   publish = "dist"
 
+[context.deploy-preview]
+  command = "node --test tests/finance.test.cjs"
+  publish = "site-original"
+
 [[redirects]]
   from = "/*"
   to = "/index.html"
