@@ -2,6 +2,8 @@
 
 Aplicação React + Vite + TypeScript + Tailwind CSS, Supabase Auth/Postgres e Netlify.
 
+[![Deploy to Netlify](https://www.netlify.com/img/deploy/button.svg)](https://app.netlify.com/start/deploy?repository=https://github.com/gutembergpereira29-a11y/Boost-finance)
+
 ## Rodar localmente
 
 1. Instale Node.js 20+.
@@ -20,7 +22,7 @@ Configure `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` no ambiente local e no 
 
 ## Netlify
 
-Build command: `npm run build`; publish directory: `dist`. O `netlify.toml` contém fallback SPA.
+Build command: `npm run build`; publish directory: `dist`. O `netlify.toml` contém fallback SPA. O botão acima inicia a conexão OAuth com o GitHub e cria a integração de deploy contínuo.
 
 ## Escopo
 
